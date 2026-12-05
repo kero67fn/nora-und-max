@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nora und Max – Leseaktivität</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+:root{--bg:#eaf3f9;--card:#fff;--ink:#16324a;--mut:#4a6479;--acc:#2a6a9c;--accT:#fff;--yel:#ffd166;--ok:#17653f;--okb:#dcf2e5;--no:#9a3a25;--nob:#fbe4dc;--line:#bcd0e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c27;--card:#172a3a;--ink:#e8f1f8;--mut:#a9bccb;--acc:#8cc3ea;--accT:#0f1c27;--ok:#8fe0b2;--okb:#17372a;--no:#ffb09b;--nob:#3b1f18;--line:#2f4a60}}
+:root[data-theme="dark"]{--bg:#0f1c27;--card:#172a3a;--ink:#e8f1f8;--mut:#a9bccb;--acc:#8cc3ea;--accT:#0f1c27;--ok:#8fe0b2;--okb:#17372a;--no:#ffb09b;--nob:#3b1f18;--line:#2f4a60}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 Andika,"Atkinson Hyperlegible","Trebuchet MS",Verdana,sans-serif}
+.goal{position:sticky;top:env(safe-area-inset-top,0px);background:var(--yel);color:#16324a;padding:10px 16px;font-size:17px;line-height:1.4;z-index:5;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--yel);z-index:10}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:22px}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px}
+h2{font-size:25px;line-height:1.3;margin:0 0 14px}
+p{margin:0 0 14px;max-width:62ch}
+.mut{color:var(--mut);font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--accT);border:0;border-radius:10px;padding:10px 20px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.opts{display:grid;gap:10px;margin:10px 0}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--bg)}
+.opt.ok{border-color:var(--ok);background:var(--okb);color:var(--ok)}
+.opt.no{border-color:var(--no);background:var(--nob);color:var(--no)}
+.fb{margin:8px 0;padding:0;font-weight:700}
+.fb.good,.fb.bad{padding:10px 14px;border-radius:10px}
+.fb.good{background:var(--okb);color:var(--ok)}
+.fb.bad{background:var(--nob);color:var(--no)}
+.hint{background:var(--bg);border-left:6px solid var(--yel);padding:10px 14px;margin:10px 0;border-radius:0 10px 10px 0}
+.story{font-size:21px;line-height:1.9;font-family:Georgia,"Times New Roman",serif}
+.story sup{color:var(--mut);font:12px Andika,sans-serif;margin-right:3px}
+details{border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 18px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.row span{flex:1 1 260px}
+.sw{display:flex;gap:8px}
+.n{display:inline-block;min-width:1.6em;text-align:center;background:var(--acc);color:var(--accT);border-radius:50%;margin-right:8px;font-weight:700}
+textarea{width:100%;box-sizing:border-box;font:inherit;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);min-height:90px}
+ol.sol{padding-left:1.2em}ol.sol li{margin-bottom:10px}
+@media (prefers-reduced-motion:no-preference){.opt{transition:border-color .15s}}
+@media(max-width:480px){body{font-size:18px}h1{font-size:28px}.card{padding:16px}}
+</style></head>
+<body>
+<div class="goal"><span><b>Leseziel:</b> Finde im Text, warum Nora zurück ins Haus geht.</span><span id="pg"></span></div>
+<main><div class="card" id="c"></div><div class="nav"><button class="btn alt" id="back">Zurück</button><button class="btn" id="next">Weiter</button></div></main>
+<script>
+const S=["Es war ein kalter Wintertag.","Nora baute im Garten einen Schneemann.","Ihr Bruder Max sah vom Fenster aus zu.","Nora hatte ihre Handschuhe vergessen.","Der Wind blies stark, und ihre Finger wurden rot.","Nora blies in die Hände und rieb sie aneinander.","Es half nur ein bisschen.","Da ließ sie die Schaufel im Schnee liegen und ging zurück ins Haus.","Max wartete schon an der Tür. In der Hand hielt er ein Paar Handschuhe."];
+const TOTAL=8;let p=0;
+const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const storyHTML=()=>S.map((s,i)=>`<sup>${i+1}</sup>${s}`).join(" ");
+const textBox=()=>{const d=E("details");d.innerHTML=`<summary>Text noch einmal lesen</summary><p class="story">${storyHTML()}</p>`;return d};
+function hint(box,t){const b=E("button","btn alt","Hilfe zeigen"),h=E("div","hint",t);h.hidden=true;b.onclick=()=>{h.hidden=!h.hidden;b.textContent=h.hidden?"Hilfe zeigen":"Hilfe verstecken"};box.append(b,h)}
+function fbox(){const f=E("div","fb");f.setAttribute("aria-live","polite");return f}
+function say(f,ok,t){f.className="fb "+(ok?"good":"bad");f.textContent=t}
+function mc(parent,q,opts,ok,yes,no,done){
+ const w=E("div"),l=E("div","opts"),f=fbox();w.append(E("p",null,"<b>"+q+"</b>"));
+ opts.forEach((o,i)=>{const b=E("button","opt",o);b.onclick=()=>{if(l.dataset.d)return;
+  if(ok.includes(i)){b.classList.add("ok");l.dataset.d=1;say(f,1,yes);done&&done()}
+  else{b.classList.add("no");b.disabled=true;say(f,0,no)}};l.append(b)});
+ w.append(l,f);parent.append(w)}
+const pages=[
+c=>{c.innerHTML=`<h1>Nora und Max</h1><p>Eine Leseaufgabe für zwei Kinder.</p><p><b>Bevor ihr lest:</b> Was passiert, wenn es draußen kalt ist? Sprecht kurz darüber.</p><p><b>So geht es:</b></p><p>Lest den Text gemeinsam. Löst dann die Aufgaben 1 bis 5. Bei manchen Aufgaben erklärt ihr eurer Partnerin oder eurem Partner, welche Stelle im Text passt.</p><button class="btn" id="go">Los geht’s</button> <button class="btn alt" id="t">Für die Lehrkraft</button>`;
+ c.querySelector("#go").onclick=()=>show(1);c.querySelector("#t").onclick=()=>show(8)},
+c=>{c.innerHTML=`<h2>Der Text</h2><p class="mut">Lest abschnittsweise. Wechselt euch nach jedem Satz ab.</p><p class="story">${storyHTML()}</p>`},
+c=>{c.append(E("h2",null,"Aufgabe 1"),textBox());
+ mc(c,"Was hatte Nora vergessen?",["Die Mütze","Die Handschuhe","Den Schal"],[1],"Richtig. Das steht in Satz 4.","Das steht nicht in Satz 4. Lies noch einmal.");
+ hint(c,"Lies Satz 4 im Text noch einmal.")},
+c=>{c.append(E("h2",null,"Aufgabe 2"),textBox());const b=E("div"),b2=E("div");c.append(b,b2);
+ mc(b,"Warum geht Nora zurück ins Haus?",["Ihr ist kalt, weil sie keine Handschuhe hat.","Sie will Tee trinken.","Max ruft sie."],[0],"Richtig. Jetzt suche die passende Stelle.","Das steht nicht im Text. Suche eine Stelle, die es zeigt.",()=>{
+  mc(b2,"Welcher Satz zeigt das?",[S[1],S[3],S[4],S[6]],[1,2],"Genau. Erkläre deiner Partnerin oder deinem Partner mit eigenen Worten, warum dieser Satz passt.","Dieser Satz erklärt es nicht. Suche eine Stelle über Noras Hände.")});
+ hint(c,"Suche die Stelle, an der Noras Finger rot werden. Was hatte sie nicht an?")},
+c=>{c.append(E("h2",null,"Aufgabe 3"),textBox(),E("p",null,"<b>Was passiert zuerst? Tippe die Sätze in der richtigen Reihenfolge an.</b>"));
+ const it=["Nora baut einen Schneemann.","Der Wind bläst stark.","Nora reibt ihre Hände.","Nora geht zurück ins Haus."],f=fbox();let k=0;const l=E("div","opts");
+ [2,0,3,1].forEach(i=>{const b=E("button","opt",it[i]);b.onclick=()=>{if(b.disabled)return;
+  if(i===k){k++;b.disabled=true;b.classList.add("ok");b.innerHTML=`<span class="n">${k}</span>`+it[i];say(f,1,k===4?"Richtig. So ist es im Text passiert.":"Richtig. Weiter.")}
+  else say(f,0,"Das kommt später. Lies im Text nach.")};l.append(b)});
+ c.append(l,f);hint(c,"Lies die Sätze 2 bis 8. Das Wort „Da“ in Satz 8 zeigt, was zuletzt passiert.")},
+c=>{c.append(E("h2",null,"Aufgabe 4"),textBox(),E("p",null,"<b>Wähle zwei Sätze, die zusammen erklären, warum Nora ins Haus geht.</b>"));
+ const ids=[2,3,4,6],sel=new Set(),f=fbox(),l=E("div","opts");
+ ids.forEach(i=>{const b=E("button","opt",S[i]);b.onclick=()=>{if(l.dataset.d)return;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("sel")};l.append(b)});
+ const ck=E("button","btn","Prüfen");ck.onclick=()=>{if(l.dataset.d)return;if(sel.size!==2)return say(f,0,"Wähle genau zwei Sätze.");
+  const good=[...sel].filter(i=>[3,4,6].includes(i)).length;
+  if(good===2){l.dataset.d=1;say(f,1,"Richtig. Eine Stelle sagt, was fehlt. Die andere sagt, was dann passiert. Erkläre es deiner Partnerin oder deinem Partner.")}
+  else say(f,0,good?"Eine Stelle passt. Prüfe die andere noch einmal.":"Diese Sätze erklären es nicht. Lies noch einmal.")};
+ c.append(l,ck,f,E("br"));hint(c,"Eine Stelle sagt, was fehlt. Eine andere sagt, was dadurch passiert.")},
+c=>{c.append(E("h2",null,"Aufgabe 5"),textBox(),E("p",null,"<b>Steht das im Text, oder vermutest du es?</b>"));
+ const it=[["Nora hatte ihre Handschuhe vergessen.",1,"Ja, das steht im Text (Satz 4)."],["Max hat die Handschuhe für Nora geholt, weil er ihr helfen will.",0,"Im Text steht nur, dass Max Handschuhe in der Hand hielt. Warum, vermutest du."],["Der Wind blies stark.",1,"Ja, das steht im Text (Satz 5)."],["Nora ist danach wieder warm.",0,"Das steht nicht im Text. Du vermutest es."]];
+ it.forEach(([t,a,m])=>{const r=E("div","row"),f=fbox(),s=E("div","sw");r.append(E("span",null,t));
+  [["Steht im Text",1],["Vermute ich",0]].forEach(([n,v])=>{const b=E("button","opt",n);b.onclick=()=>{if(s.dataset.d&&s.dataset.d!=="x")return;
+   if(v===a){s.dataset.d=1;b.classList.add("ok");say(f,1,m)}else{b.classList.add("no");b.disabled=true;say(f,0,"Denke noch einmal nach: Kannst du die Stelle im Text zeigen?")}};s.append(b)});
+  r.append(s);c.append(r,f)});
+ hint(c,"Frag dich: Kann ich den Satz im Text mit dem Finger zeigen?")},
+c=>{c.append(E("h2",null,"Zum Schluss"),textBox());
+ c.append(E("p",null,"<b>Schreibt gemeinsam einen Satz auf:</b>"),E("p",null,"Nora geht zurück ins Haus, weil … Im Text steht: …"));
+ const t=E("textarea");t.setAttribute("aria-label","Euer Satz");c.append(t,E("p","mut","Eure Notiz bleibt nur auf diesem Gerät sichtbar. Zeigt sie der Lehrkraft. Besprecht im Plenum, welche Textstellen ihr gewählt habt."))},
+c=>{c.innerHTML=`<h2>Lösungen für die Lehrkraft</h2><ol class="sol"><li><b>Aufgabe 1:</b> Die Handschuhe (Satz 4).</li><li><b>Aufgabe 2:</b> Ihr ist kalt, weil sie keine Handschuhe hat. Passende Stellen: Satz 4 oder Satz 5. Das Kind erklärt mündlich.</li><li><b>Aufgabe 3:</b> Schneemann bauen, Wind bläst, Hände reiben, ins Haus gehen.</li><li><b>Aufgabe 4:</b> Zwei Sätze aus Satz 4, 5 und 7. Am besten Satz 4 (was fehlt) und Satz 5 (was passiert).</li><li><b>Aufgabe 5:</b> Steht im Text: Handschuhe vergessen, Wind blies stark. Vermutung: Max wollte helfen, Nora ist danach warm.</li></ol><p class="mut">Lernziel erreicht: Das Kind nennt bei Aufgabe 2 und 4 eine passende Textstelle und erklärt mit eigenen Worten, warum Nora ins Haus geht.</p><button class="btn alt" id="b">Zurück zum Start</button>`;c.querySelector("#b").onclick=()=>show(0)}
+];
+function show(n){p=n;const c=document.getElementById("c");c.innerHTML="";pages[n](c);
+ document.getElementById("pg").textContent=n<8?`Seite ${n+1} von ${TOTAL}`:"Lehrkraft";
+ document.getElementById("back").style.visibility=(n===0||n===8)?"hidden":"visible";
+ document.getElementById("next").style.visibility=(n>=7)?"hidden":"visible";window.scrollTo(0,0)}
+document.getElementById("back").onclick=()=>show(p-1);
+document.getElementById("next").onclick=()=>show(p+1);
+show(0);
+</script></body></html>
